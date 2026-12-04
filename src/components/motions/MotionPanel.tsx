@@ -265,14 +265,13 @@ function MotionRow({
   onBeginProceduralVote: () => void;
   onArchive: () => void;
 }) {
-  const {
-    activeCommittee,
-    startModeratedCaucus,
-  } = useConference();
+  const { activeCommittee, startCaucus } = useConference();
   const [timerOpen, setTimerOpen] = useState(false);
 
   const typeId = getMotionTypeId(motion);
   const isModerated = typeId === "moderated_caucus";
+  const isUnmoderated = typeId === "unmoderated_caucus";
+  const isCaucusMotion = isModerated || isUnmoderated;
   const isChangeSpeakingTime = typeId === "change_speaking_time";
   const isProceduralDebateMotion =
     typeId === "division_question" || typeId === "competence";
@@ -285,12 +284,12 @@ function MotionRow({
       voteCtx?.target.type === "competence") &&
     voteCtx.target.id === motion.id;
   const caucusActive =
-    isModerated &&
+    isCaucusMotion &&
     motion.status === "passed" &&
     activeCaucus?.motionId === motion.id;
   const canOpenTimer =
     motion.status === "passed" &&
-    !isModerated &&
+    !isCaucusMotion &&
     !isProceduralDebateMotion &&
     motionHasOpenableTimer(motion);
 
@@ -447,8 +446,13 @@ function MotionRow({
           {motion.status === "passed" && (
             <div className="mt-2 flex flex-wrap gap-2">
               {isModerated && !caucusActive && (
-                <Button size="sm" onClick={() => startModeratedCaucus(motion)}>
+                <Button size="sm" onClick={() => startCaucus(motion)}>
                   Open moderated caucus
+                </Button>
+              )}
+              {isUnmoderated && !caucusActive && (
+                <Button size="sm" onClick={() => startCaucus(motion)}>
+                  Open unmoderated caucus
                 </Button>
               )}
               {canOpenTimer && (
@@ -468,7 +472,11 @@ function MotionRow({
       )}
       {caucusActive && activeCaucus && (
         <div className="mt-3">
-          <ModeratedCaucusSession motion={motion} />
+          {isUnmoderated || activeCaucus.kind === "unmoderated" ? (
+            <UnmoderatedCaucusSession motion={motion} />
+          ) : (
+            <ModeratedCaucusSession motion={motion} />
+          )}
         </div>
       )}
       {timerOpen && canOpenTimer && (
@@ -477,6 +485,46 @@ function MotionRow({
         </div>
       )}
     </li>
+  );
+}
+
+function UnmoderatedCaucusSession({ motion }: { motion: Motion }) {
+  const { activeCommittee, clearActiveCaucus } = useConference();
+  const [sessionOpen, setSessionOpen] = useState(true);
+
+  const caucus = activeCommittee?.sessionState?.activeCaucus;
+  const config = getTimerConfig(motion);
+  const timers = useSessionTimers(
+    config?.totalSeconds ?? caucus?.totalSec ?? 0,
+    0
+  );
+
+  if (!activeCommittee || !caucus) return null;
+
+  return (
+    <div className="rounded-lg border border-purple-200 bg-purple-50/50 p-3">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+        <p className="text-sm font-medium text-purple-900">
+          Unmoderated caucus
+          {caucus.topic ? ` — ${caucus.topic}` : ""}
+        </p>
+        <div className="flex flex-wrap gap-2">
+          <Button
+            size="sm"
+            variant="secondary"
+            onClick={() => setSessionOpen((o) => !o)}
+          >
+            {sessionOpen ? "Hide session" : "Show session"}
+          </Button>
+          <Button size="sm" variant="ghost" onClick={clearActiveCaucus}>
+            End caucus
+          </Button>
+        </div>
+      </div>
+      {sessionOpen && config && (
+        <TimerDisplay config={config} motion={motion} timers={timers} />
+      )}
+    </div>
   );
 }
 

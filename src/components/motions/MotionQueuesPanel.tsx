@@ -58,8 +58,9 @@ export function MotionQueuesPanel() {
           <Card title="Motion history">
             <p className="text-sm text-purple-700">
               Archived motion logs, newest first. Speaker lists are saved for
-              moderated caucuses; for/against lists are saved for division and
-              competence motions (debated before the motion vote).
+              moderated caucuses; unmoderated caucuses keep topic and duration
+              only; for/against lists are saved for division and competence
+              motions (debated before the motion vote).
             </p>
           </Card>
 

@@ -31,6 +31,14 @@ export const MOTION_TYPES: {
     ],
   },
   {
+    id: "unmoderated_caucus",
+    label: "Motion for Unmoderated Caucus",
+    fields: [
+      { key: "topic", label: "Topic", type: "text" },
+      { key: "duration", label: "Total duration (min)", type: "text" },
+    ],
+  },
+  {
     id: "suspend_meeting",
     label: "Motion to Suspend the Meeting",
     fields: [{ key: "duration", label: "Duration (min)", type: "text" }],

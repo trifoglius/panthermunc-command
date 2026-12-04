@@ -270,26 +270,40 @@ export function clearActiveCaucus(committee: Committee): Committee {
   return setActiveCaucus(persisted, undefined);
 }
 
-/** Rebuild an active moderated caucus from a passed motion (e.g. after End caucus). */
-export function startModeratedCaucusFromMotion(
+/** Rebuild an active caucus from a passed motion (e.g. after End caucus). */
+export function startCaucusFromMotion(
   committee: Committee,
   motion: Motion
 ): Committee {
-  if (getMotionTypeId(motion) !== "moderated_caucus") return committee;
+  const typeId = getMotionTypeId(motion);
+  if (typeId !== "moderated_caucus" && typeId !== "unmoderated_caucus") {
+    return committee;
+  }
   const d = motion.details;
-  const saved =
-    committee.motionSessionState?.[motion.id]?.speakerQueue ?? [];
+  const isUnmoderated = typeId === "unmoderated_caucus";
+  const saved = isUnmoderated
+    ? []
+    : committee.motionSessionState?.[motion.id]?.speakerQueue ?? [];
   return setActiveCaucus(committee, {
     motionId: motion.id,
     topic: d.topic ?? "",
     totalSec: parseMinutes(d.duration),
-    speakingSec: parseSeconds(d.speaking_time),
+    speakingSec: isUnmoderated ? 0 : parseSeconds(d.speaking_time),
     // Restore remaining queue from saved list when reopening; treat all as remaining.
     speakerQueue: [...saved],
     completedSpeakers: [],
     proposedBy: motion.proposedBy,
+    kind: isUnmoderated ? "unmoderated" : "moderated",
     startedAt: new Date().toISOString(),
   });
+}
+
+/** @deprecated Prefer startCaucusFromMotion. */
+export function startModeratedCaucusFromMotion(
+  committee: Committee,
+  motion: Motion
+): Committee {
+  return startCaucusFromMotion(committee, motion);
 }
 
 export function setSuspension(
@@ -371,6 +385,21 @@ export function applyPassedMotionEffects(
         speakerQueue: [],
         completedSpeakers: [],
         proposedBy: motion.proposedBy,
+        kind: "moderated",
+        startedAt: new Date().toISOString(),
+      });
+      break;
+    }
+    case "unmoderated_caucus": {
+      next = setActiveCaucus(next, {
+        motionId: motion.id,
+        topic: d.topic ?? "",
+        totalSec: parseMinutes(d.duration),
+        speakingSec: 0,
+        speakerQueue: [],
+        completedSpeakers: [],
+        proposedBy: motion.proposedBy,
+        kind: "unmoderated",
         startedAt: new Date().toISOString(),
       });
       break;

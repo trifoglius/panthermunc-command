@@ -234,16 +234,21 @@ export interface SpeakersListSnapshot {
   agendaTopic?: string;
 }
 
+export type CaucusKind = "moderated" | "unmoderated";
+
 export interface ActiveCaucus {
   motionId: string;
   topic: string;
   totalSec: number;
+  /** Per-speech limit; unused for unmoderated caucuses (store 0). */
   speakingSec: number;
-  /** Remaining speakers, in order. */
+  /** Remaining speakers, in order. Empty for unmoderated caucuses. */
   speakerQueue: string[];
   /** Speakers who already spoke (advanced off the queue), in order. */
   completedSpeakers?: string[];
   proposedBy: string;
+  /** Defaults to moderated when omitted (legacy sessions). */
+  kind?: CaucusKind;
   /** @deprecated Unused. Older sessions may still store a first/last reserve. */
   speakOrder?: "first" | "last";
   startedAt?: string;

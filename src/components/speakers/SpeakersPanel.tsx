@@ -418,7 +418,34 @@ export function SpeakersPanel() {
         </Card>
       )}
 
-      {caucus && (
+      {caucus && caucus.kind === "unmoderated" && (
+        <Card title={`Unmoderated caucus — ${caucus.topic || "Untitled"}`}>
+          <div className="mb-3 flex flex-wrap gap-2">
+            <Badge color="purple">
+              {Math.round(caucus.totalSec / 60)} min total
+            </Badge>
+            <Button size="sm" variant="secondary" onClick={clearActiveCaucus}>
+              End caucus
+            </Button>
+          </div>
+          <p className="mb-4 text-sm text-purple-700">
+            Informal discussion — no speaker list. Run the total timer until the
+            caucus ends.
+          </p>
+          <TimerCard
+            label="Caucus total"
+            seconds={caucusTotal.seconds}
+            running={caucusTotal.running}
+            onStart={caucusTotal.start}
+            onPause={caucusTotal.pause}
+            onReset={() => caucusTotal.reset(caucus.totalSec)}
+            startLabel="Start"
+            size="lg"
+          />
+        </Card>
+      )}
+
+      {caucus && caucus.kind !== "unmoderated" && (
         <Card title={`Moderated caucus — ${caucus.topic || "Untitled"}`}>
           <div className="mb-3 flex flex-wrap gap-2">
             <Badge color="purple">

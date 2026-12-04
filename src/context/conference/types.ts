@@ -96,6 +96,9 @@ export interface ConferenceContextValue {
   clearAmendmentPeriod: () => void;
   setCaucusSpeakerQueue: (queue: string[]) => void;
   advanceCaucusSpeaker: () => void;
+  /** Start or reopen a moderated/unmoderated caucus from a passed motion. */
+  startCaucus: (motion: Motion) => void;
+  /** @deprecated Prefer startCaucus. */
   startModeratedCaucus: (motion: Motion) => void;
   clearActiveCaucus: () => void;
   clearSuspension: () => void;

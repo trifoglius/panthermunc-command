@@ -393,15 +393,18 @@ export function useCommitteeDomainActions(sync: CommitteeSyncEngine) {
     patchCommittee(cid, (c) => sessionMutations.advanceCaucusSpeaker(c));
   }, [patchCommittee, requireCommittee]);
 
-  const startModeratedCaucus = useCallback(
+  const startCaucus = useCallback(
     (motion: Motion) => {
       const cid = requireCommittee();
       patchCommittee(cid, (c) =>
-        sessionMutations.startModeratedCaucusFromMotion(c, motion)
+        sessionMutations.startCaucusFromMotion(c, motion)
       );
     },
     [patchCommittee, requireCommittee]
   );
+
+  /** @deprecated Prefer startCaucus. */
+  const startModeratedCaucus = startCaucus;
 
   const clearActiveCaucus = useCallback(() => {
     const cid = requireCommittee();
@@ -495,6 +498,7 @@ export function useCommitteeDomainActions(sync: CommitteeSyncEngine) {
     clearAmendmentPeriod,
     setCaucusSpeakerQueue,
     advanceCaucusSpeaker,
+    startCaucus,
     startModeratedCaucus,
     clearActiveCaucus,
     clearSuspension,

@@ -66,6 +66,12 @@ export function getTimerConfig(motion: Motion): MotionTimerConfig | null {
         hasSpeakerQueue: true,
         speakingEventType: "moderated_caucus",
       };
+    case "unmoderated_caucus":
+      return {
+        totalSeconds: parseMinutes(d.duration),
+        hasSpeakerQueue: false,
+        speakingEventType: "unmoderated_caucus",
+      };
     case "suspend_meeting":
       return {
         totalSeconds: parseMinutes(d.duration),
@@ -104,6 +110,7 @@ export function motionHasActiveSession(motion: Motion): boolean {
   const id = getMotionTypeId(motion);
   return (
     id === "moderated_caucus" ||
+    id === "unmoderated_caucus" ||
     id === "division_question" ||
     id === "competence" ||
     id === "suspend_meeting"
